@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorteio Secreto Permanente das Primas</title>
+    
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #fce4ec; /* Rosinha claro */
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 450px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #e91e63; /* Rosa mais forte */
+            margin-bottom: 10px;
+        }
+
+        p {
+            margin-bottom: 30px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        /* Área de Input/Select */
+        #input-area {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        #nomeSelect {
+            padding: 12px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            font-size: 1em;
+            text-align: center;
+            appearance: none;
+            background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23000%22%20d%3D%22M287%20197.35l-133%20133c-3.1%203.1-7.2%204.7-11.3%204.7s-8.2-1.6-11.3-4.7L5.3%20197.35c-6.2-6.2-6.2-16.4%200-22.6s16.4-6.2%2022.6%200l110.1%20110.1c3.1%203.1%208.2%203.1%2011.3%200l110.1-110.1c6.2-6.2%2016.4-6.2%2022.6%200s6.2%2016.4%200%2022.6z%22%2F%3E%3C%2Fsvg%3E');
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 12px;
+            cursor: pointer;
+        }
+
+        #sortearBtn {
+            background-color: #4CAF50; /* Verde vibrante */
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+        #sortearBtn:hover {
+            background-color: #45a049;
+            transform: translateY(-2px);
+        }
+
+        /* Área de Resultado Secreto */
+        #resultado {
+            margin-top: 30px;
+            padding: 20px;
+            border: 1px dashed #e91e63;
+            border-radius: 10px;
+            background-color: #fff0f5; /* Fundo leve para o resultado */
+        }
+
+        #corSorteada {
+            font-size: 2em;
+            font-weight: bold;
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            color: white; /* O texto da cor será branco */
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            display: inline-block;
+        }
+
+        /* Estilos das Cores */
+        .cor-rosa { background-color: #ff69b4; }
+        .cor-preto { color: #f0f0f0; background-color: #333; }
+        .cor-roxo { background-color: #8a2be2; }
+        .cor-azul { background-color: #2196F3; }
+        .cor-vermelho { background-color: #f44336; }
+        .cor-verde { background-color: #4CAF50; }
+
+        .mensagem-alerta {
+            color: #f44336;
+            font-weight: bold;
+        }
+
+        .mensagem-sucesso {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤫 Sorteio Secreto Permanente das Primas 🤫</h1>
+        <p>
+            *Lembre-se: O sorteio é único por nome.*
+        </p>
+        
+        <div id="input-area">
+            <select id="nomeSelect" required>
+                <option value="" disabled selected>Selecione seu nome</option>
+                <option value="Mellyssa">Mellyssa</option>
+                <option value="Ana Luiza">Ana Luiza</option>
+                <option value="Andressa">Andressa</option>
+                <option value="Barbara">Barbara</option>
+                <option value="Yasmim">Yasmim</option>
+                <option value="Miria">Miria</option>
+            </select>
+            <button id="sortearBtn">Sortear Minha Cor!</button>
+        </div>
+        
+        <div id="resultado" style="display: none;">
+            <p id="mensagem"></p>
+            <div id="corSorteada"></div>
+            <p style="margin-top: 15px; font-size: 0.8em; color: #e91e63;">Se for sua primeira vez, esta cor será sua para a confraternização!</p>
+        </div>
+    </div>
+
+    <script>
+        const CORES = [
+            { nome: "Rosa", class: "cor-rosa" },
+            { nome: "Preto", class: "cor-preto" },
+            { nome: "Roxo", class: "cor-roxo" },
+            { nome: "Azul", class: "cor-azul" },
+            { nome: "Vermelho", class: "cor-vermelho" },
+            { nome: "Verde", class: "cor-verde" }
+        ];
+
+        // Event Listener (Apenas o botão de sorteio)
+        document.getElementById('sortearBtn').addEventListener('click', iniciarSorteio);
+
+        // --- Funções de Estado (localStorage) ---
+        function getCoresSorteadas() {
+            // Obtém o registro de cores salvas no navegador
+            const registro = localStorage.getItem('coresPrimasSorteadas');
+            return registro ? JSON.parse(registro) : {};
+        }
+
+        function salvarCorSorteada(nomePrima, cor) {
+            // Salva a cor sorteada para a prima, fixando o resultado
+            const nomeNormalizado = nomePrima.toLowerCase(); 
+            const registro = getCoresSorteadas();
+            registro[nomeNormalizado] = cor;
+            localStorage.setItem('coresPrimasSorteadas', JSON.stringify(registro));
+        }
+
+        // --- Lógica Principal do Sorteio ---
+        function iniciarSorteio() {
+            const nomeSelect = document.getElementById('nomeSelect');
+            const nomePrima = nomeSelect.value;
+            const nomeNormalizado = nomePrima.toLowerCase();
+            const resultadoDiv = document.getElementById('resultado');
+            const mensagemP = document.getElementById('mensagem');
+            const corSorteadaDiv = document.getElementById('corSorteada');
+
+            // 1. Validação da Seleção
+            if (nomePrima === "") {
+                mensagemP.textContent = `🚫 Por favor, selecione seu nome na lista.`;
+                mensagemP.className = 'mensagem-alerta';
+                corSorteadaDiv.style.display = 'none';
+                resultadoDiv.style.display = 'block';
+                return;
+            }
+
+            const registro = getCoresSorteadas();
+
+            // 2. Checa se a prima já sorteou (Persistência)
+            if (registro[nomeNormalizado]) {
+                const corExistente = registro[nomeNormalizado];
+                // Se já sorteou, exibe a cor salva (A cor será sempre a mesma)
+                mensagemP.textContent = `👋 Olá ${nomePrima}! Sua cor salva é:`;
+                mensagemP.className = 'mensagem-sucesso';
+                corSorteadaDiv.textContent = corExistente.nome;
+                corSorteadaDiv.className = `cor-box ${corExistente.class}`;
+                corSorteadaDiv.style.display = 'inline-block';
+                resultadoDiv.style.display = 'block';
+                return;
+            }
+
+            // --- Se chegou aqui, é o PRIMEIRO sorteio desta prima ---
+
+            // 3. Define Cores Disponíveis (Eliminando as que já foram sorteadas por outras primas)
+            const coresJaUsadas = Object.values(registro).map(c => c.nome);
+            const coresDisponiveis = CORES.filter(c => !coresJaUsadas.includes(c.nome));
+
+            if (coresDisponiveis.length === 0) {
+                mensagemP.textContent = "🥳 Todas as primas já sortearam suas cores!";
+                mensagemP.className = 'mensagem-sucesso';
+                corSorteadaDiv.style.display = 'none';
+                resultadoDiv.style.display = 'block';
+                return;
+            }
+
+            // 4. Sorteia a Nova Cor
+            const indiceSorteado = Math.floor(Math.random() * coresDisponiveis.length);
+            const corSorteada = coresDisponiveis[indiceSorteado];
+
+            // 5. Salva o resultado (Tornando-o fixo) e exibe
+            salvarCorSorteada(nomePrima, corSorteada); 
+
+            mensagemP.textContent = `Parabéns, ${nomePrima}! Sua cor sorteada é:`;
+            mensagemP.className = 'mensagem-sucesso';
+            
+            corSorteadaDiv.textContent = corSorteada.nome;
+            corSorteadaDiv.className = `cor-box ${corSorteada.class}`;
+            corSorteadaDiv.style.display = 'inline-block';
+            resultadoDiv.style.display = 'block';
+        }
+
+    </script>
+</body>
+</html>
